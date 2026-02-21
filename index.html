@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Davidskiltech Expert — Innovative Tech Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #00FF88;
+      --green-dim: #00cc6a;
+      --green-glow-sm: rgba(0,255,136,0.08);
+      --bg:  #080c0a;
+      --bg2: #0d1210;
+      --bg3: #111915;
+      --card: #0f1612;
+      --border: rgba(0,255,136,0.12);
+      --border-hover: rgba(0,255,136,0.35);
+      --text: #e8f0eb;
+      --text-muted: #7d9489;
+      --white: #ffffff;
+      --font-display: 'Montserrat', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.4;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--green-dim); border-radius: 4px; }
+
+    img {
+      display: block;
+      max-width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    /* ══════════════════════════════════════
+       HERO CANVAS ANIMATION
+    ══════════════════════════════════════ */
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;           /* sits behind everything */
+      pointer-events: none;
+    }
+
+    /* Radial vignette over the canvas so edges fade to dark */
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 90% 90% at 50% 50%,
+        transparent 20%,
+        rgba(8,12,10,0.55) 70%,
+        rgba(8,12,10,0.95) 100%
+      );
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ══════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6vw; height: 72px;
+      background: rgba(8,12,10,0.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s;
+    }
+    .nav-logo { font-family: var(--font-display); font-size: 1.22rem; font-weight: 800; color: var(--white); letter-spacing: -0.02em; text-decoration: none; }
+    .nav-logo span { color: var(--green); }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a { font-family: var(--font-display); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--green); }
+    .nav-cta { font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.55rem 1.3rem; background: var(--green); color: #000; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; transition: background 0.2s, transform 0.2s; }
+    .nav-cta:hover { background: #fff; transform: translateY(-1px); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--green); transition: 0.3s; }
+
+    /* ══════════════════════════════════════
+       HERO SECTION
+    ══════════════════════════════════════ */
+    #home {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 6vw 80px;
+      overflow: hidden;
+      /* Subtle dark radial as base so canvas pops */
+      background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(0,30,15,0.8), var(--bg) 70%);
+    }
+
+    /* Keep the subtle grid lines but lower opacity since canvas is new bg */
+    .hero-grid-bg {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 100%);
+      opacity: 0.25;  /* reduced — canvas provides more visual interest */
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Floating ambient orbs (pure CSS, layered above canvas) */
+    .hero-orb { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 1; }
+    .hero-orb-1 { width: 550px; height: 550px; background: radial-gradient(circle, rgba(0,255,136,0.1) 0%, transparent 70%); top: -120px; right: -80px; animation: orbFloat1 8s ease-in-out infinite; }
+    .hero-orb-2 { width: 380px; height: 380px; background: radial-gradient(circle, rgba(0,200,100,0.07) 0%, transparent 70%); bottom: 40px; left: -100px; animation: orbFloat2 10s ease-in-out infinite; }
+
+    @keyframes orbFloat1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%       { transform: translate(-30px, 30px) scale(1.08); }
+    }
+    @keyframes orbFloat2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%       { transform: translate(25px, -20px) scale(1.05); }
+    }
+
+    /* Hero content sits above canvas (z-index:2) */
+    .hero-content { position: relative; z-index: 2; max-width: 800px; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px;
+      border: 1px solid var(--border-hover);
+      border-radius: 100px;
+      font-size: 0.75rem; font-weight: 500;
+      color: var(--green); letter-spacing: 0.06em; text-transform: uppercase;
+      margin-bottom: 2rem;
+      animation: fadeInUp 0.6s ease both;
+      background: rgba(0,255,136,0.04);
+      backdrop-filter: blur(6px);
+    }
+    .hero-badge::before {
+      content: ''; width: 7px; height: 7px;
+      background: var(--green); border-radius: 50%;
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+
+    .hero-title { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.8rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: var(--white); margin-bottom: 1.5rem; animation: fadeInUp 0.7s 0.1s ease both; }
+    .hero-title .accent { color: var(--green); text-shadow: 0 0 40px rgba(0,255,136,0.5), 0 0 80px rgba(0,255,136,0.2); }
+    .hero-sub { font-size: 1.1rem; font-weight: 300; color: var(--text-muted); max-width: 560px; margin-bottom: 2.5rem; animation: fadeInUp 0.7s 0.2s ease both; }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeInUp 0.7s 0.3s ease both; }
+
+    .hero-scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 6vw;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--text-muted);
+      animation: fadeInUp 0.7s 0.5s ease both;
+      z-index: 2;
+    }
+    .scroll-line { width: 40px; height: 1px; background: var(--green); animation: scrollLine 2s infinite; }
+
+    /* ══════════════════════════════════════
+       BUTTONS
+    ══════════════════════════════════════ */
+    .btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 0.85rem 2rem; background: var(--green); color: #000; font-family: var(--font-display); font-size: 0.88rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; transition: all 0.25s; }
+    .btn-primary:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,255,136,0.3); }
+    .btn-outline { display: inline-flex; align-items: center; gap: 8px; padding: 0.85rem 2rem; background: transparent; color: var(--green); font-family: var(--font-display); font-size: 0.88rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid var(--border-hover); border-radius: 4px; cursor: pointer; text-decoration: none; transition: all 0.25s; backdrop-filter: blur(4px); }
+    .btn-outline:hover { background: var(--green); color: #000; transform: translateY(-2px); }
+    .btn-green-sm { display: inline-flex; align-items: center; gap: 6px; padding: 0.55rem 1.2rem; background: var(--green); color: #000; font-family: var(--font-display); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; align-self: flex-start; transition: all 0.2s; }
+    .btn-green-sm:hover { background: #fff; transform: translateY(-1px); }
+
+    /* ══════════════════════════════════════
+       SECTION DEFAULTS
+    ══════════════════════════════════════ */
+    section { position: relative; padding: 100px 6vw; z-index: 1; }
+    .section-label { display: inline-block; font-family: var(--font-display); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--green); margin-bottom: 1rem; }
+    .section-title { font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; color: var(--white); line-height: 1.1; margin-bottom: 1.2rem; }
+    .section-desc { font-size: 1rem; font-weight: 300; color: var(--text-muted); max-width: 540px; line-height: 1.8; }
+    .divider { width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--border-hover), transparent); }
+    .services-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; gap: 2rem; flex-wrap: wrap; }
+
+    /* STATS */
+    .stats-band { background: var(--bg3); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 60px 6vw; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; text-align: center; }
+    .stat-num { font-family: var(--font-display); font-size: 2.4rem; font-weight: 800; color: var(--green); text-shadow: 0 0 30px rgba(0,255,136,0.3); line-height: 1; }
+    .stat-label { margin-top: 6px; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+
+    /* ABOUT */
+    #about { background: var(--bg2); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; margin-top: 4rem; }
+    .about-left .about-img-wrapper { position: relative; }
+    .about-gfx { width: 100%; aspect-ratio: 1; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 7rem; position: relative; overflow: hidden; }
+    .about-gfx::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 30%, rgba(0,255,136,0.1), transparent 60%); }
+    .about-gfx-corner { position: absolute; width: 12px; height: 12px; border-color: var(--green); border-style: solid; }
+    .about-gfx-corner:nth-child(1) { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
+    .about-gfx-corner:nth-child(2) { top: 12px; right: 12px; border-width: 2px 2px 0 0; }
+    .about-gfx-corner:nth-child(3) { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; }
+    .about-gfx-corner:nth-child(4) { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
+    .about-tag { position: absolute; bottom: -20px; right: -20px; background: var(--green); color: #000; font-family: var(--font-display); font-size: 0.8rem; font-weight: 800; padding: 14px 20px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+    .pill { padding: 6px 14px; border: 1px solid var(--border); border-radius: 100px; font-size: 0.8rem; color: var(--text-muted); transition: all 0.2s; }
+    .pill:hover { border-color: var(--green); color: var(--green); }
+
+    /* SERVICES */
+    #services { background: var(--bg); }
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5px; background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .service-card { background: var(--bg); padding: 2.5rem; cursor: default; transition: background 0.3s; position: relative; overflow: hidden; }
+    .service-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--green); transform: scaleX(0); transform-origin: left; transition: transform 0.35s ease; }
+    .service-card:hover { background: var(--bg3); }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-icon { font-size: 2rem; margin-bottom: 1.2rem; display: block; }
+    .service-num { position: absolute; top: 1.8rem; right: 2rem; font-family: var(--font-display); font-size: 0.7rem; font-weight: 700; color: var(--border-hover); letter-spacing: 0.1em; }
+    .service-title { font-family: var(--font-display); font-size: 1rem; font-weight: 700; color: var(--white); margin-bottom: 0.7rem; }
+    .service-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.75; }
+
+    /* WHY */
+    #why { background: var(--bg2); }
+    .why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 4rem; }
+    .why-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 2rem; transition: border-color 0.25s, transform 0.25s; }
+    .why-card:hover { border-color: var(--border-hover); transform: translateY(-4px); }
+    .why-check { font-size: 1.4rem; margin-bottom: 1rem; }
+    .why-title { font-family: var(--font-display); font-size: 0.98rem; font-weight: 700; color: var(--white); margin-bottom: 0.4rem; }
+    .why-desc { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* CEO */
+    #ceo { background: var(--bg); }
+    .ceo-grid { display: grid; grid-template-columns: 320px 1fr; gap: 5rem; align-items: center; margin-top: 4rem; }
+    .ceo-img { width: 100%; aspect-ratio: 1; border-radius: 12px; border: 2px solid var(--green); overflow: hidden; position: relative; background: var(--card); box-shadow: 0 0 40px rgba(0,255,136,0.12); }
+    .ceo-img img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+    .ceo-name { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--green); margin-bottom: 0.3rem; }
+    .ceo-role { font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .ceo-bio { font-size: 1rem; color: var(--text-muted); line-height: 1.85; }
+    .ceo-values { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+    .ceo-value { padding: 6px 14px; background: var(--green-glow-sm); border: 1px solid var(--border-hover); border-radius: 100px; font-size: 0.78rem; font-weight: 600; color: var(--green); letter-spacing: 0.04em; text-transform: uppercase; }
+
+    /* TEAM */
+    #team { background: var(--bg2); }
+    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 4rem; }
+    .team-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 2rem 1.5rem; text-align: center; transition: all 0.3s; }
+    .team-card:hover { border-color: var(--border-hover); transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    .team-avatar { width: 90px; height: 90px; border-radius: 50%; border: 2px solid var(--green); overflow: hidden; margin: 0 auto 1.2rem; background: var(--bg3); box-shadow: 0 0 20px rgba(0,255,136,0.15); }
+    .team-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+    .team-name { font-family: var(--font-display); font-size: 0.92rem; font-weight: 700; color: var(--green); margin-bottom: 0.25rem; line-height: 1.3; }
+    .team-role { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; }
+    .team-bio { font-size: 0.82rem; color: var(--text-muted); margin-top: 0.8rem; line-height: 1.6; }
+
+    /* PRODUCTS */
+    #products { background: var(--bg); }
+    .products-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 4rem; }
+    .product-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s; }
+    .product-card:hover { border-color: var(--border-hover); transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+    .product-img { width: 100%; height: 170px; overflow: hidden; background: var(--bg3); border-bottom: 1px solid var(--border); flex-shrink: 0; position: relative; }
+    .product-img img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; transition: transform 0.4s ease; }
+    .product-card:hover .product-img img { transform: scale(1.05); }
+    .product-img::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--green); transform: scaleX(0); transform-origin: left; transition: transform 0.35s ease; }
+    .product-card:hover .product-img::after { transform: scaleX(1); }
+    .product-body { padding: 1.5rem; display: flex; flex-direction: column; flex: 1; }
+    .product-name { font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--white); line-height: 1.3; margin-bottom: 0.6rem; }
+    .product-desc { font-size: 0.84rem; color: var(--text-muted); line-height: 1.75; flex: 1; margin-bottom: 1.2rem; }
+
+    /* TESTIMONIALS */
+    #testimonials { background: var(--bg2); }
+    .testimonials-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 4rem; }
+    .testimonial-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 2.5rem; position: relative; transition: border-color 0.25s; }
+    .testimonial-card:hover { border-color: var(--border-hover); }
+    .quote-mark { font-size: 5rem; line-height: 1; color: var(--green); font-family: Georgia, serif; opacity: 0.25; position: absolute; top: 1rem; left: 2rem; }
+    .testimonial-text { font-size: 0.98rem; color: var(--text); line-height: 1.85; margin-top: 1.5rem; font-style: italic; }
+    .testimonial-author { margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+    .author-avatar { width: 50px; height: 50px; border-radius: 50%; border: 2px solid var(--green); overflow: hidden; flex-shrink: 0; background: var(--bg3); }
+    .author-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+    .author-name { font-family: var(--font-display); font-size: 0.88rem; font-weight: 700; color: var(--white); }
+    .author-title { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stars { color: var(--green); font-size: 0.9rem; margin-bottom: 0.25rem; }
+
+    /* CTA */
+    .cta-band { padding: 100px 6vw; background: var(--bg); text-align: center; position: relative; overflow: hidden; }
+    .cta-band::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 600px; height: 300px; background: radial-gradient(ellipse, rgba(0,255,136,0.07), transparent 70%); pointer-events: none; }
+    .cta-title { font-family: var(--font-display); font-size: clamp(1.6rem, 3.5vw, 2.8rem); font-weight: 800; letter-spacing: -0.02em; color: var(--white); line-height: 1.1; margin-bottom: 1.5rem; position: relative; }
+    .cta-title span { color: var(--green); }
+    .cta-sub { font-size: 1rem; color: var(--text-muted); margin-bottom: 2.5rem; }
+
+    /* CONTACT */
+    #contact { background: var(--bg2); }
+    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; margin-top: 4rem; align-items: start; }
+    .contact-info-item { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 2rem; }
+    .contact-icon { width: 44px; height: 44px; background: var(--green-glow-sm); border: 1px solid var(--border-hover); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .contact-label { font-family: var(--font-display); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green); margin-bottom: 0.2rem; }
+    .contact-val { font-size: 0.95rem; color: var(--text); }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-label { display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+    .form-input, .form-textarea { width: 100%; padding: 0.85rem 1.1rem; background: var(--card); border: 1px solid var(--border); border-radius: 6px; color: var(--white); font-family: var(--font-body); font-size: 0.95rem; transition: border-color 0.2s; outline: none; }
+    .form-input:focus, .form-textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,255,136,0.08); }
+    .form-textarea { resize: vertical; min-height: 130px; }
+
+    /* FOOTER */
+    footer { background: #000; border-top: 1px solid var(--border); padding: 60px 6vw 30px; }
+    .footer-top { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3rem; }
+    .footer-logo { font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; color: var(--white); margin-bottom: 1rem; }
+    .footer-logo span { color: var(--green); }
+    .footer-brand p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.75; }
+    .footer-col-title { font-family: var(--font-display); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--white); margin-bottom: 1.2rem; }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 0.6rem; }
+    .footer-col ul a { font-size: 0.85rem; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+    .footer-col ul a:hover { color: var(--green); }
+    .footer-bottom { border-top: 1px solid var(--border); padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .footer-copy { font-size: 0.8rem; color: var(--text-muted); }
+    .footer-socials { display: flex; gap: 0.8rem; }
+    .social-icon { width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; color: var(--text-muted); text-decoration: none; transition: all 0.2s; }
+    .social-icon:hover { border-color: var(--green); color: var(--green); background: var(--green-glow-sm); }
+
+    /* KEYFRAMES */
+    @keyframes fadeInUp { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes pulse { 0%,100% { opacity:1; box-shadow:0 0 8px var(--green); } 50% { opacity:0.5; box-shadow:0 0 4px var(--green); } }
+    @keyframes scrollLine { 0%,100% { width:20px; opacity:0.5; } 50% { width:40px; opacity:1; } }
+    .reveal { opacity:0; transform:translateY(30px); transition:opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity:1; transform:none; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 0 5vw; }
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      section { padding: 70px 5vw; }
+      .about-grid, .ceo-grid, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .about-left { display: none; }
+      .ceo-img { max-width: 260px; margin: 0 auto; }
+      .services-grid, .products-grid { grid-template-columns: 1fr 1fr; }
+      .team-grid { grid-template-columns: 1fr 1fr; }
+      .why-grid { grid-template-columns: 1fr 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .hero-title { font-size: 1.8rem; }
+      .services-grid, .products-grid, .why-grid, .team-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav id="navbar">
+    <a href="#home" class="nav-logo">Davidskil<span>tech</span></a>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#products">Solutions</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">Get Started</a>
+    <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="home">
+    <!-- ★ ANIMATED PARTICLE CANVAS — sits at z-index 0 behind everything ★ -->
+    <canvas id="hero-canvas"></canvas>
+
+    <!-- Soft vignette so edges fade nicely into dark -->
+    <div class="hero-vignette"></div>
+
+    <!-- Subtle grid lines (reduced opacity) -->
+    <div class="hero-grid-bg"></div>
+
+    <!-- Floating ambient orbs -->
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+
+    <!-- Content (z-index 2, fully above canvas) -->
+    <div class="hero-content">
+      <div class="hero-badge">Lagos, Nigeria · Est. 2019</div>
+      <h1 class="hero-title">Innovative Tech<br>Solutions for<br><span class="accent">Smart Businesses</span></h1>
+      <p class="hero-sub">We design, build, and support powerful digital solutions that help businesses grow, scale, and stand out in a competitive world.</p>
+      <div class="hero-btns">
+        <a href="#contact" class="btn-primary">Get Started →</a>
+        <a href="#services" class="btn-outline">View Our Services</a>
+      </div>
+    </div>
+    <div class="hero-scroll-hint"><div class="scroll-line"></div>Scroll to explore</div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- STATS -->
+  <div class="stats-band">
+    <div class="stats-grid">
+      <div class="stat-box reveal"><div class="stat-num" data-target="5">0</div><div class="stat-label">Years of Experience</div></div>
+      <div class="stat-box reveal" style="transition-delay:0.1s"><div class="stat-num" data-target="120">0</div><div class="stat-label">Projects Completed</div></div>
+      <div class="stat-box reveal" style="transition-delay:0.2s"><div class="stat-num" data-target="85">0</div><div class="stat-label">Happy Clients</div></div>
+      <div class="stat-box reveal" style="transition-delay:0.3s"><div class="stat-num" data-target="90">0</div><div class="stat-label">Client Retention Rate (%)</div></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-grid">
+      <div class="about-left reveal">
+        <div class="about-img-wrapper">
+          <div class="about-gfx">
+            <div class="about-gfx-corner"></div><div class="about-gfx-corner"></div>
+            <div class="about-gfx-corner"></div><div class="about-gfx-corner"></div>
+        
+          </div>
+          <div class="about-tag">Lagos, Nigeria</div>
+        </div>
+      </div>
+      <div class="about-right reveal" style="transition-delay:0.15s">
+        <span class="section-label">About Us</span>
+        <h2 class="section-title">Who We Are</h2>
+        <p class="section-desc">Davidskiltech Expert is a forward-thinking technology company based in Lagos, Nigeria. We specialize in delivering reliable IT solutions, creative digital designs, and powerful software systems tailored to modern businesses.</p>
+        <p class="section-desc" style="margin-top:1rem;">We combine innovation, strategy, and technical expertise to help startups, entrepreneurs, and growing companies build strong digital foundations.</p>
+        <blockquote style="margin-top:2rem; padding-left:1.2rem; border-left:2px solid var(--green); color:var(--text-muted); font-style:italic; font-size:0.95rem;">Our mission: To provide smart, secure, and scalable technology solutions that drive business success.</blockquote>
+        <div class="pill-list">
+          <span class="pill">IT Support</span><span class="pill">Web Development</span><span class="pill">Branding</span>
+          <span class="pill">Software Dev</span><span class="pill">Mobile Apps</span><span class="pill">Graphic Design</span>
+          <span class="pill">Digital Marketing</span><span class="pill">IT Consulting</span><span class="pill">Data Analysis</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="services-header">
+      <div>
+        <span class="section-label">What We Offer</span>
+        <h2 class="section-title">Our Services</h2>
+      </div>
+      <p class="section-desc" style="max-width:340px; text-align:right;">End-to-end digital solutions designed to power your business at every stage.</p>
+    </div>
+    <div class="services-grid reveal">
+      <div class="service-card"><span class="service-icon"></span><span class="service-num">01</span><h3 class="service-title">IT Support & Technical Services</h3><p class="service-desc">Professional troubleshooting, system setup, networking, and ongoing IT support to keep your business running without disruptions.</p></div>
+      <div class="service-card"><span class="service-icon"></span><span class="service-num">02</span><h3 class="service-title">Website Design & Development</h3><p class="service-desc">Fast, responsive, modern websites that represent your brand and convert visitors into loyal customers.</p></div>
+      <div class="service-card"><span class="service-icon"></span><span class="service-num">03</span><h3 class="service-title">Graphic Design & Branding</h3><p class="service-desc">From logos to full marketing materials, we create strong visual identities that make your brand memorable.</p></div>
+      <div class="service-card"><span class="service-icon"></span><span class="service-num">04</span><h3 class="service-title">Software Development</h3><p class="service-desc">Custom business software, dashboards, and management systems tailored to your specific operational needs.</p></div>
+      <div class="service-card"><span class="service-icon"></span><span class="service-num">05</span><h3 class="service-title">Mobile App Development</h3><p class="service-desc">Powerful Android and iOS applications that connect you directly to your customers wherever they are.</p></div>
+      <div class="service-card"><span class="service-icon"></span><span class="service-num">06</span><h3 class="service-title">UI/UX Design</h3><p class="service-desc">User-friendly digital experiences that are simple, clean, and effective — delightful at every click.</p></div>
+      <div class="service-card"><span class="service-icon"></span><span class="service-num">07</span><h3 class="service-title">Data Analysis</h3><p class="service-desc">We turn raw data into meaningful insights for better decision-making, performance tracking, and strategic growth.</p></div>
+      <div class="service-card"><span class="service-icon"></span><span class="service-num">08</span><h3 class="service-title">Digital Marketing</h3><p class="service-desc">Strategic campaigns including social media marketing, content creation, and digital ads that boost visibility and sales.</p></div>
+      <div class="service-card"><span class="service-icon"></span><span class="service-num">09</span><h3 class="service-title">IT Consulting</h3><p class="service-desc">Professional advisory to help businesses choose the right technology, reduce risks, and scale effectively.</p></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- WHY CHOOSE US -->
+  <section id="why">
+    <div style="text-align:center; max-width:600px; margin:0 auto 0;">
+      <span class="section-label">Why Us</span>
+      <h2 class="section-title">Why Choose Davidskiltech</h2>
+      <p class="section-desc" style="margin:0 auto;">We go beyond just delivering a product — we build lasting partnerships that drive real results.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card reveal"><div class="why-check"></div><div class="why-title">Professional & Reliable</div><div class="why-desc">We take every project seriously, delivering with precision and consistency you can count on.</div></div>
+      <div class="why-card reveal" style="transition-delay:0.1s"><div class="why-check"></div><div class="why-title">Fast Delivery</div><div class="why-desc">We meet deadlines. Your time matters, and our streamlined process ensures timely project completion.</div></div>
+      <div class="why-card reveal" style="transition-delay:0.2s"><div class="why-check"></div><div class="why-title">Affordable Pricing</div><div class="why-desc">Premium quality solutions at competitive rates designed to fit growing businesses of all sizes.</div></div>
+      <div class="why-card reveal" style="transition-delay:0.3s"><div class="why-check"></div><div class="why-title">Technical Expertise</div><div class="why-desc">Our team brings deep technical knowledge across web, mobile, software, and infrastructure.</div></div>
+      <div class="why-card reveal" style="transition-delay:0.4s"><div class="why-check"></div><div class="why-title">Customer-Centered</div><div class="why-desc">We listen first and build second. Every solution is tailored to your specific goals and needs.</div></div>
+      <div class="why-card reveal" style="transition-delay:0.5s"><div class="why-check"></div><div class="why-title">Long-Term Support</div><div class="why-desc">We don't just launch and leave — we provide ongoing support to ensure your systems keep running strong.</div></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CEO -->
+  <section id="ceo">
+    <span class="section-label">Leadership</span>
+    <h2 class="section-title">Meet The CEO</h2>
+    <div class="ceo-grid">
+      <div class="ceo-img reveal">
+        <img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771702705/20260211_232330_mmjlcj.jpg" alt="Mfon David — Founder & CEO, Davidskiltech Expert">
+      </div>
+      <div class="reveal" style="transition-delay:0.15s">
+        <div class="ceo-name">Mfon David</div>
+        <div class="ceo-role">Founder & CEO, Davidskiltech Expert</div>
+        <p class="ceo-bio">Mfon David is a passionate technology expert and entrepreneur with a strong vision for digital innovation. With years of hands-on experience in IT support, web development, and digital solutions, he founded Davidskiltech Expert to help businesses leverage technology for growth.</p>
+        <p class="ceo-bio" style="margin-top:1rem;">His leadership focuses on integrity, innovation, and delivering measurable results for every client the company serves.</p>
+        <div class="ceo-values">
+          <span class="ceo-value">Integrity</span>
+          <span class="ceo-value">Innovation</span>
+          <span class="ceo-value">Results-Driven</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- TEAM -->
+  <section id="team">
+    <div style="text-align:center; margin-bottom:0;">
+      <span class="section-label">Our People</span>
+      <h2 class="section-title">Professional Team</h2>
+      <p class="section-desc" style="margin:0 auto;">A team of skilled professionals dedicated to delivering excellence in every project.</p>
+    </div>
+    <div class="team-grid">
+      <div class="team-card reveal">
+        <div class="team-avatar"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700941/33_ktlntx.jpg" alt="Samuel Raphael"></div>
+        <div class="team-name">Samuel Raphael</div>
+        <div class="team-role">Lead Web Developer · Frontend & Backend</div>
+        <div class="team-bio">Expert in building scalable, high-performance web platforms from concept to deployment.</div>
+      </div>
+      <div class="team-card reveal" style="transition-delay:0.1s">
+        <div class="team-avatar"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771702705/WhatsApp_Image_2026-01-30_at_11.00.41_PM_dfgl2u.jpg" alt="Victoria John"></div>
+        <div class="team-name">Victoria John</div>
+        <div class="team-role">UI/UX Designer · User-Centered Design</div>
+        <div class="team-bio">Specialist in crafting intuitive, beautiful interfaces that users love to interact with.</div>
+      </div>
+      <div class="team-card reveal" style="transition-delay:0.2s">
+        <div class="team-avatar"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700941/34_xn3pck.jpg" alt="Hope"></div>
+        <div class="team-name">Hope</div>
+        <div class="team-role">IT Support Engineer · Network & Systems</div>
+        <div class="team-bio">Ensures all infrastructure stays secure, fast, and operational across every project.</div>
+      </div>
+      <div class="team-card reveal" style="transition-delay:0.3s">
+        <div class="team-avatar"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700940/31_zzos6o.jpg" alt="Divine Obi"></div>
+        <div class="team-name">Divine Obi</div>
+        <div class="team-role">Graphic Designer · Branding & Visual Identity</div>
+        <div class="team-bio">Creates compelling visuals that communicate brand stories and drive recognition.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- TECH SOLUTIONS -->
+  <section id="products">
+    <div class="services-header">
+      <div>
+        <span class="section-label">What We Deliver</span>
+        <h2 class="section-title">Our Tech Solutions & Services</h2>
+      </div>
+      <p class="section-desc" style="max-width:340px; text-align:right;">Complete technology solutions designed to power businesses, improve efficiency, and drive digital growth.</p>
+    </div>
+    <div class="products-grid">
+      <div class="product-card reveal">
+        <div class="product-img"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700939/1_zdjpll.jpg" alt="Web Development"></div>
+        <div class="product-body"><div class="product-name">Web Development</div><div class="product-desc">Modern, responsive, high-performance websites tailored to your business goals — from corporate sites to e-commerce platforms that convert visitors into customers.</div><a href="#contact" class="btn-green-sm">Get Started →</a></div>
+      </div>
+      <div class="product-card reveal" style="transition-delay:0.08s">
+        <div class="product-img"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700933/mobile_app_eztoen.jpg" alt="Mobile App Development"></div>
+        <div class="product-body"><div class="product-name">Mobile App Development</div><div class="product-desc">Powerful Android and iOS mobile applications that help businesses connect directly with their audience, improve engagement, and streamline operations.</div><a href="#contact" class="btn-green-sm">Get Started →</a></div>
+      </div>
+      <div class="product-card reveal" style="transition-delay:0.16s">
+        <div class="product-img"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1765716270/11_kiy4dj.jpg" alt="Graphic Design"></div>
+        <div class="product-body"><div class="product-name">Graphic Design</div><div class="product-desc">Professional branding, logos, flyers, social media content, and marketing materials that strengthen your brand presence and leave a lasting impression.</div><a href="#contact" class="btn-green-sm">Get Started →</a></div>
+      </div>
+      <div class="product-card reveal" style="transition-delay:0.24s">
+        <div class="product-img"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700938/14_ohvce0.jpg" alt="Full IT Support"></div>
+        <div class="product-body"><div class="product-name">Full IT Support</div><div class="product-desc">Complete IT support services including system setup, troubleshooting, network configuration, and ongoing technical assistance to keep your business running smoothly.</div><a href="#contact" class="btn-green-sm">Get Started →</a></div>
+      </div>
+      <div class="product-card reveal" style="transition-delay:0.32s">
+        <div class="product-img"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1765716268/10_sy8uzl.jpg" alt="Hardware & Software Maintenance"></div>
+        <div class="product-body"><div class="product-name">Hardware & Software Maintenance</div><div class="product-desc">Installation, repair, upgrading, and maintenance of computer hardware and software systems to ensure optimal performance and long-term reliability.</div><a href="#contact" class="btn-green-sm">Get Started →</a></div>
+      </div>
+      <div class="product-card reveal" style="transition-delay:0.4s">
+        <div class="product-img"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700937/35_iwagzr.jpg" alt="Computer Sales & Accessories"></div>
+        <div class="product-body"><div class="product-name">Sales of Computer Systems & Accessories</div><div class="product-desc">High-quality laptops, desktops, networking devices, and all types of computer accessories to meet both personal and corporate needs.</div><a href="#contact" class="btn-green-sm">Get Started →</a></div>
+      </div>
+      <div class="product-card reveal" style="transition-delay:0.48s">
+        <div class="product-img"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700936/data_gomyhu.jpg" alt="Data Analysis"></div>
+        <div class="product-body"><div class="product-name">Data Analysis</div><div class="product-desc">We turn raw data into meaningful insights that support better decision-making, performance tracking, and strategic business growth.</div><a href="#contact" class="btn-green-sm">Get Started →</a></div>
+      </div>
+      <div class="product-card reveal" style="transition-delay:0.56s">
+        <div class="product-img"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700939/4b_kpioj2.jpg" alt="Digital Marketing"></div>
+        <div class="product-body"><div class="product-name">Digital Marketing</div><div class="product-desc">Strategic online marketing including social media management, content creation, and digital campaigns that boost visibility and drive sales.</div><a href="#contact" class="btn-green-sm">Get Started →</a></div>
+      </div>
+      <div class="product-card reveal" style="transition-delay:0.64s">
+        <div class="product-img"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700938/15_fqicol.jpg" alt="IT Consulting"></div>
+        <div class="product-body"><div class="product-name">IT Consulting</div><div class="product-desc">Professional consulting to help businesses choose the right technology, improve infrastructure, reduce risks, and scale effectively.</div><a href="#contact" class="btn-green-sm">Get Started →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials">
+    <div style="text-align:center;">
+      <span class="section-label">Client Stories</span>
+      <h2 class="section-title">What Our Clients Say</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal">
+        <div class="quote-mark">"</div>
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">Davidskiltech transformed our business website and dramatically improved our online presence. The team was professional, responsive, and delivered beyond expectations.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700939/29_rqv3vm.jpg" alt="Business Owner"></div>
+          <div><div class="author-name">Business Owner</div><div class="author-title">Lagos, Nigeria</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal" style="transition-delay:0.15s">
+        <div class="quote-mark">"</div>
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">Their IT support saved our company from major downtime during a critical period. Fast, knowledgeable, and highly professional. I would recommend them without hesitation.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><img src="https://res.cloudinary.com/dde8mstgp/image/upload/v1771700940/24_qgo0ns.jpg" alt="Corporate Client"></div>
+          <div><div class="author-name">Corporate Client</div><div class="author-title">Tech Firm, Lagos</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CTA -->
+  <div class="cta-band">
+    <h2 class="cta-title reveal">Ready to Build Something<br><span>Great Together?</span></h2>
+    <p class="cta-sub reveal">Let's turn your vision into a powerful digital reality. Reach out today.</p>
+    <div class="reveal"><a href="#contact" class="btn-primary" style="font-size:1rem; padding:1rem 2.4rem;">Start Your Project →</a></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <span class="section-label">Get In Touch</span>
+    <h2 class="section-title">Let's Build Something Great</h2>
+    <div class="contact-grid">
+      <div class="reveal">
+        <p class="section-desc" style="margin-bottom:2.5rem;">Have a project in mind? Reach out and let's discuss how Davidskiltech can bring your ideas to life.</p>
+        <div class="contact-info-item"><div class="contact-icon">📍</div><div><div class="contact-label">Location</div><div class="contact-val">292B Ajose Adeogun Street, Victoria Island, Lagos, Nigeria</div></div></div>
+        <div class="contact-info-item"><div class="contact-icon">📧</div><div><div class="contact-label">Email</div><div class="contact-val">info@davidskiltech.com</div></div></div>
+        <div class="contact-info-item"><div class="contact-icon">📞</div><div><div class="contact-label">Phone</div><div class="contact-val">+234 9027037972 | +234 7045324410</div></div></div>
+      </div>
+      <div class="reveal" style="transition-delay:0.15s">
+        <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" placeholder="Your full name" /></div>
+        <div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-input" placeholder="you@example.com" /></div>
+        <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" class="form-input" placeholder="+234 XXX XXX XXXX" /></div>
+        <div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" placeholder="Tell us about your project..."></textarea></div>
+        <button class="btn-primary" style="width:100%; justify-content:center; font-size:0.92rem;">Send Message →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">Davidskil<span>tech</span> Expert</div>
+        <p>Innovative technology solutions for modern businesses in Lagos and beyond.</p>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Quick Links</div>
+        <ul><li><a href="#home">Home</a></li><li><a href="#about">About Us</a></li><li><a href="#services">Services</a></li><li><a href="#team">Team</a></li><li><a href="#contact">Contact</a></li></ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Services</div>
+        <ul><li><a href="#services">IT Support</a></li><li><a href="#services">Web Design</a></li><li><a href="#services">Branding</a></li><li><a href="#services">Mobile Apps</a></li><li><a href="#services">Software Dev</a></li></ul>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Contact</div>
+        <ul><li><a href="mailto:info@davidskiltech.com">info@davidskiltech.com</a></li><li><a href="tel:+2349027037972">+234 9027037972</a></li><li><a href="#">Victoria Island, Lagos</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 Davidskiltech Expert. All rights reserved.</span>
+      <div class="footer-socials">
+        <a href="#" class="social-icon">𝕏</a>
+        <a href="#" class="social-icon">in</a>
+        <a href="#" class="social-icon">f</a>
+        <a href="#" class="social-icon">ig</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  /* ═══════════════════════════════════════════════════════════
+     PARTICLE NETWORK ANIMATION
+     ─ Floating nodes drift across the hero canvas
+     ─ Nodes connected by glowing green lines when close
+     ─ Mouse proximity causes nearby nodes to glow brighter
+     ─ Occasional "data pulse" travels along a connection
+  ═══════════════════════════════════════════════════════════ */
+  (function () {
+    const canvas = document.getElementById('hero-canvas');
+    const ctx    = canvas.getContext('2d');
+    const hero   = document.getElementById('home');
+
+    /* ── sizing ── */
+    function resize() {
+      canvas.width  = hero.offsetWidth;
+      canvas.height = hero.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', () => { resize(); buildParticles(); });
+
+    /* ── mouse tracking ── */
+    const mouse = { x: -9999, y: -9999 };
+    hero.addEventListener('mousemove', e => {
+      const r = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - r.left;
+      mouse.y = e.clientY - r.top;
+    });
+    hero.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+
+    /* ── config ── */
+    const CFG = {
+      count:         90,      // number of nodes
+      speed:         0.35,    // base drift speed
+      connectDist:   160,     // max distance to draw a line
+      mouseDist:     200,     // distance at which mouse attracts nodes
+      nodeRadius:    2.2,     // base radius
+      nodeRadiusMax: 4,       // radius when mouse is very close
+      lineWidth:     0.7,
+      pulseSpeed:    0.015,   // speed of data pulses along lines
+      pulseCount:    6,       // max simultaneous pulses
+    };
+
+    /* ── colour helpers ── */
+    const G   = { r:0, g:255, b:136 };   // #00FF88
+    const col = (a) => `rgba(${G.r},${G.g},${G.b},${a})`;
+
+    /* ── Particle class ── */
+    class Particle {
+      constructor() { this.reset(true); }
+      reset(initial) {
+        this.x   = Math.random() * canvas.width;
+        this.y   = initial ? Math.random() * canvas.height : -10;
+        this.vx  = (Math.random() - 0.5) * CFG.speed;
+        this.vy  = (Math.random() - 0.5) * CFG.speed;
+        this.r   = Math.random() * 1.5 + 1.2;
+        this.opacity = Math.random() * 0.5 + 0.3;
+        /* occasional brighter "hub" nodes */
+        this.hub = Math.random() < 0.12;
+        if (this.hub) { this.r *= 1.8; this.opacity = 0.9; }
+      }
+      update() {
+        /* gentle drift */
+        this.x += this.vx;
+        this.y += this.vy;
+        /* slow random walk */
+        this.vx += (Math.random() - 0.5) * 0.008;
+        this.vy += (Math.random() - 0.5) * 0.008;
+        /* clamp velocity */
+        const spd = CFG.speed * 1.6;
+        if (Math.abs(this.vx) > spd) this.vx *= 0.95;
+        if (Math.abs(this.vy) > spd) this.vy *= 0.95;
+        /* mouse attraction */
+        const dx = mouse.x - this.x;
+        const dy = mouse.y - this.y;
+        const d  = Math.sqrt(dx*dx + dy*dy);
+        if (d < CFG.mouseDist) {
+          const force = (CFG.mouseDist - d) / CFG.mouseDist * 0.012;
+          this.vx += dx * force;
+          this.vy += dy * force;
+        }
+        /* wrap edges */
+        if (this.x < -20) this.x = canvas.width  + 20;
+        if (this.x > canvas.width  + 20) this.x = -20;
+        if (this.y < -20) this.y = canvas.height + 20;
+        if (this.y > canvas.height + 20) this.y = -20;
+      }
+      draw() {
+        /* brightness boost near mouse */
+        const dx  = mouse.x - this.x;
+        const dy  = mouse.y - this.y;
+        const d   = Math.sqrt(dx*dx + dy*dy);
+        const boost = d < CFG.mouseDist ? (1 - d / CFG.mouseDist) : 0;
+        const op  = Math.min(1, this.opacity + boost * 0.6);
+        const r   = this.r + boost * (CFG.nodeRadiusMax - this.r);
+
+        /* glow halo */
+        if (boost > 0.1 || this.hub) {
+          const grd = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, r * 4);
+          grd.addColorStop(0, col(op * 0.35));
+          grd.addColorStop(1, col(0));
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, r * 4, 0, Math.PI * 2);
+          ctx.fillStyle = grd;
+          ctx.fill();
+        }
+
+        /* core dot */
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = col(op);
+        ctx.fill();
+      }
+    }
+
+    /* ── Pulse class (travels along a connection) ── */
+    class Pulse {
+      constructor(a, b) {
+        this.a = a; this.b = b;
+        this.t = 0;   // 0 → 1
+        this.size = Math.random() * 2 + 1.5;
+      }
+      update() { this.t += CFG.pulseSpeed; }
+      done()   { return this.t >= 1; }
+      draw() {
+        const x = this.a.x + (this.b.x - this.a.x) * this.t;
+        const y = this.a.y + (this.b.y - this.a.y) * this.t;
+        const fade = Math.sin(this.t * Math.PI);   // 0→1→0
+        /* glow */
+        const grd = ctx.createRadialGradient(x, y, 0, x, y, this.size * 3);
+        grd.addColorStop(0, col(fade * 0.9));
+        grd.addColorStop(1, col(0));
+        ctx.beginPath();
+        ctx.arc(x, y, this.size * 3, 0, Math.PI * 2);
+        ctx.fillStyle = grd;
+        ctx.fill();
+        /* bright core */
+        ctx.beginPath();
+        ctx.arc(x, y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = col(fade);
+        ctx.fill();
+      }
+    }
+
+    /* ── build / rebuild particles ── */
+    let particles = [];
+    let pulses    = [];
+
+    function buildParticles() {
+      particles = Array.from({ length: CFG.count }, () => new Particle());
+      pulses    = [];
+    }
+    buildParticles();
+
+    /* ── spawn pulses periodically ── */
+    let pulseTimer = 0;
+    function maybePulse() {
+      pulseTimer++;
+      if (pulseTimer < 40) return;
+      pulseTimer = 0;
+      if (pulses.length >= CFG.pulseCount) return;
+      /* pick two connected particles */
+      for (let tries = 0; tries < 30; tries++) {
+        const a = particles[Math.floor(Math.random() * particles.length)];
+        const b = particles[Math.floor(Math.random() * particles.length)];
+        if (a === b) continue;
+        const dx = a.x - b.x, dy = a.y - b.y;
+        if (Math.sqrt(dx*dx + dy*dy) < CFG.connectDist) {
+          pulses.push(new Pulse(a, b));
+          break;
+        }
+      }
+    }
+
+    /* ── main render loop ── */
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      /* update + draw particles */
+      for (const p of particles) p.update();
+
+      /* draw connections */
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const a = particles[i], b = particles[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist > CFG.connectDist) continue;
+
+          /* line opacity fades with distance */
+          const alpha = (1 - dist / CFG.connectDist) * 0.22;
+
+          /* extra brightness when either node is near mouse */
+          const dma = Math.sqrt((mouse.x-a.x)**2 + (mouse.y-a.y)**2);
+          const dmb = Math.sqrt((mouse.x-b.x)**2 + (mouse.y-b.y)**2);
+          const mouseBoost = Math.max(
+            dma < CFG.mouseDist ? (1 - dma / CFG.mouseDist) * 0.35 : 0,
+            dmb < CFG.mouseDist ? (1 - dmb / CFG.mouseDist) * 0.35 : 0
+          );
+
+          /* gradient line (brighter at hub nodes) */
+          const grd = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+          const aOp = (alpha + mouseBoost) * (a.hub ? 1.6 : 1);
+          const bOp = (alpha + mouseBoost) * (b.hub ? 1.6 : 1);
+          grd.addColorStop(0, col(Math.min(0.8, aOp)));
+          grd.addColorStop(1, col(Math.min(0.8, bOp)));
+
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = grd;
+          ctx.lineWidth   = CFG.lineWidth + mouseBoost;
+          ctx.stroke();
+        }
+      }
+
+      /* draw nodes on top of lines */
+      for (const p of particles) p.draw();
+
+      /* update + draw pulses */
+      maybePulse();
+      pulses = pulses.filter(p => !p.done());
+      for (const p of pulses) { p.update(); p.draw(); }
+
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+  })();
+
+  /* ═══════════════════════════════════════════════════════════
+     SCROLL REVEAL
+  ═══════════════════════════════════════════════════════════ */
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  /* ═══════════════════════════════════════════════════════════
+     ANIMATED COUNTERS
+  ═══════════════════════════════════════════════════════════ */
+  function animateCounter(el, target) {
+    let current = 0;
+    const inc = Math.max(1, Math.floor(target / 60));
+    const t = setInterval(() => {
+      current = Math.min(current + inc, target);
+      el.textContent = current + '+';
+      if (current >= target) clearInterval(t);
+    }, 30);
+  }
+  const statNums = document.querySelectorAll('.stat-num[data-target]');
+  const statObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { animateCounter(e.target, parseInt(e.target.dataset.target)); statObserver.unobserve(e.target); } });
+  }, { threshold: 0.5 });
+  statNums.forEach(el => statObserver.observe(el));
+
+  /* ═══════════════════════════════════════════════════════════
+     NAVBAR SCROLL
+  ═══════════════════════════════════════════════════════════ */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.style.background = window.scrollY > 60 ? 'rgba(8,12,10,0.97)' : 'rgba(8,12,10,0.85)';
+  });
+
+  /* ═══════════════════════════════════════════════════════════
+     MOBILE MENU
+  ═══════════════════════════════════════════════════════════ */
+  document.getElementById('hamburger').addEventListener('click', function () {
+    const links = document.querySelector('.nav-links');
+    if (links.style.display === 'flex') {
+      links.style.display = 'none';
+    } else {
+      links.style.cssText = 'display:flex; flex-direction:column; position:absolute; top:72px; left:0; right:0; background:#080c0a; padding:2rem; gap:1.5rem; border-bottom:1px solid rgba(0,255,136,0.12);';
+    }
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => { if (window.innerWidth < 900) document.querySelector('.nav-links').style.display = 'none'; });
+  });
+  </script>
+</body>
+</html>
